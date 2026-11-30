@@ -224,7 +224,7 @@ export default function ClassDetailPage() {
           </div>
         </div>
 
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl py-8 lg:py-10">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl py-6 lg:py-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* ── Left Column: Main Content ── */}
             <div className="lg:col-span-2 space-y-8">
@@ -233,7 +233,7 @@ export default function ClassDetailPage() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4 }}
-                className="space-y-4"
+                className="space-y-3"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   {hasDiscount && (
@@ -248,15 +248,15 @@ export default function ClassDetailPage() {
                   )}
                   <ShareButton title={cls.title} />
                 </div>
-                <h1 className="font-serif text-3xl md:text-4xl font-bold text-foreground leading-tight">
+                <h1 className="font-serif text-2xl md:text-3xl font-bold text-foreground leading-tight">
                   {cls.title}
                 </h1>
-                <p className="text-lg text-muted-foreground leading-relaxed">
+                <p className="text-base text-muted-foreground leading-relaxed">
                   {cls.description}
                 </p>
 
                 {/* Quick stats row */}
-                <div className="flex flex-wrap gap-4 text-sm text-muted-foreground pt-1">
+                <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs sm:text-sm text-muted-foreground">
                   {cls.youtubePlaylistId && cls.modules.length === 0 ? (
                     cls.meetingCount ? (
                       <span className="flex items-center gap-1.5">
@@ -315,22 +315,22 @@ export default function ClassDetailPage() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.2 }}
-                className="flex items-start gap-4 p-5 rounded-xl border bg-card"
+                className="flex items-start gap-3 p-4 rounded-xl border bg-card"
               >
-                <Avatar className="w-14 h-14 shrink-0">
+                <Avatar className="w-12 h-12 shrink-0">
                   <AvatarImage src={cls.instructor.photoUrl} alt={cls.instructor.name} />
                   <AvatarFallback className="bg-muted text-muted-foreground">
-                    <User className="h-7 w-7" strokeWidth={1.5} />
+                    <User className="h-6 w-6" strokeWidth={1.5} />
                   </AvatarFallback>
                 </Avatar>
-                <div className="space-y-1">
+                <div className="space-y-0.5 min-w-0">
                   <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                     Pengajar
                   </p>
-                  <p className="font-serif font-bold text-lg text-foreground">
+                  <p className="font-serif font-bold text-base text-foreground leading-snug">
                     {cls.instructor.name}
                   </p>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                     {cls.instructor.bio}
                   </p>
                 </div>
@@ -344,9 +344,9 @@ export default function ClassDetailPage() {
                   transition={{ duration: 0.4, delay: 0.25 }}
                   className="space-y-3"
                 >
-                  <h2 className="font-serif text-2xl font-bold text-foreground">Tentang Kelas</h2>
+                  <h2 className="font-serif text-xl font-bold text-foreground">Tentang Kelas</h2>
                   <div className="rounded-xl border bg-card px-5 py-4">
-                    <FormattedText text={cls.aboutText} className="text-sm text-foreground/85" />
+                    <FormattedText text={cls.aboutText} className="text-[13px] sm:text-sm text-foreground/85" />
                   </div>
                 </motion.div>
               )}
@@ -410,7 +410,7 @@ export default function ClassDetailPage() {
                           <p className="text-sm text-muted-foreground line-through">
                             {formatPrice(cls.basePrice)}
                           </p>
-                          <p className="text-3xl font-bold text-primary">
+                          <p className="text-2xl font-bold text-primary">
                             {formatPrice(cls.discountPrice!)}
                           </p>
                           <Badge
@@ -422,7 +422,7 @@ export default function ClassDetailPage() {
                           </Badge>
                         </>
                       ) : (
-                        <p className="text-3xl font-bold text-primary">
+                        <p className="text-2xl font-bold text-primary">
                           {formatPrice(cls.basePrice)}
                         </p>
                       )}
