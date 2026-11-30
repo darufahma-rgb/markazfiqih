@@ -19,6 +19,7 @@ import {
 import { SEO } from '@/components/SEO';
 import { AppShell } from '@/components/AppShell';
 import { FormattedText } from '@/components/FormattedText';
+import { useFloatStack } from '@/hooks/use-float-stack';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ShareButton } from '@/components/ShareButton';
@@ -164,6 +165,12 @@ export default function ClassDetailPage() {
       }
     }
   }, [cls, id]);
+
+  // Bar "Tambah ke Keranjang" mobile (±4rem) tampil untuk yang belum memiliki
+  // kelas → tombol WhatsApp diposisikan tepat di atasnya.
+  const showsMobileBuyBar =
+    !!cls && cls.status === 'published' && !(enrolledClassIdsQuery.data?.has(cls.id) ?? false);
+  useFloatStack(showsMobileBuyBar ? '4.75rem' : null);
 
   if (isLoading && !cls) return <ClassDetailLoading />;
   if (isError || !cls || cls.status !== 'published') return <ClassNotFound />;
@@ -428,7 +435,7 @@ export default function ClassDetailPage() {
                       {!isForSale ? (
                         <div className="space-y-2 text-center">
                           <Button size="lg" variant="outline" className="w-full text-base font-semibold" disabled>
-                            Tidak Dijual Sementara
+                            Tidak Tersedia Sementara
                           </Button>
                           <p className="text-xs text-muted-foreground">
                             Kelas ini sedang tidak dibuka untuk pembelian.
@@ -558,7 +565,7 @@ export default function ClassDetailPage() {
           </div>
           {!isForSale ? (
             <span className="shrink-0 inline-flex items-center h-10 px-4 rounded-lg border border-border text-sm font-semibold text-muted-foreground">
-              Tidak Dijual Sementara
+              Tidak Tersedia Sementara
             </span>
           ) : (
           <motion.button

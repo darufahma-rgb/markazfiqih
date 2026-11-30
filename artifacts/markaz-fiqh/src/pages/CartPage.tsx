@@ -394,6 +394,7 @@ function CartContent() {
   const recommendedClasses = allClasses
     .filter(
       (cls) =>
+        cls.salesStatus === 'open' &&
         !classIdsInCart.has(cls.id) &&
         !enrolledClassIds.has(cls.id) &&
         !coveredByBundle.has(cls.id),

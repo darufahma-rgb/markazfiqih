@@ -231,7 +231,7 @@ export function ClassCard({
               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
 
-            {stat?.tag && !enrolledClassIds.has(cls.id) && (
+            {stat?.tag && isForSale && !enrolledClassIds.has(cls.id) && (
               <div className="absolute top-3 left-3">
                 <Badge className="bg-brand-gold text-slate-950 font-bold text-[10px] uppercase tracking-wider shadow-sm flex items-center gap-1">
                   <Sparkles className="h-2.5 w-2.5" />
@@ -321,7 +321,7 @@ export function ClassCard({
           </motion.div>
         ) : !isForSale ? (
           <div className="w-full py-2.5 px-3 bg-muted text-muted-foreground text-xs sm:text-sm font-semibold text-center">
-            Tidak Dijual Sementara
+            Tidak Tersedia Sementara
           </div>
         ) : (
           <motion.button

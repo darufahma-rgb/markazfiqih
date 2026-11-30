@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingCart, ArrowRight } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { formatPrice } from '@/data/mockClasses';
+import { useFloatStack } from '@/hooks/use-float-stack';
 
 export function FloatingCartBar() {
   const { count, subtotal } = useCart();
@@ -14,6 +15,8 @@ export function FloatingCartBar() {
   // animasi keluar tidak pernah terpicu).
   const CART_BAR_PATHS = ['/katalog', '/paket-bundle'];
   const visible = count > 0 && CART_BAR_PATHS.includes(location);
+  // Tinggi bar keranjang ±4rem + jarak → tombol WA naik di atasnya selama bar tampil.
+  useFloatStack(visible ? '4.75rem' : null);
 
   return (
     <AnimatePresence>
@@ -25,9 +28,9 @@ export function FloatingCartBar() {
           exit={{ y: 100, opacity: 0 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
           // z-[45]: di bawah mobile drawer (z-50) sehingga drawer selalu muncul di atas
-          // bottom-20 pada mobile: memberi ruang di atas sticky buy bar ClassDetailPage (z-40, bottom-0)
+          // Mobile: tepat di atas navigasi bawah. Tombol WA naik di atasnya lewat --float-stack.
           // lg:bottom-4 lg:left-[calc(50%+120px)]: center visual terhadap area konten (sidebar 240px)
-          className="fixed bottom-[calc(5rem+var(--bnav,var(--sab)))] lg:bottom-4 left-1/2 -translate-x-1/2 z-[45] w-[calc(100%-2rem)] max-w-md lg:left-[calc(50%+120px)] lg:translate-x-[-50%]"
+          className="fixed bottom-[calc(var(--bnav,var(--sab))+0.75rem)] lg:bottom-4 left-1/2 -translate-x-1/2 z-[45] w-[calc(100%-2rem)] max-w-md lg:left-[calc(50%+120px)] lg:translate-x-[-50%]"
         >
           <Link href="/keranjang">
             <div className="flex items-center justify-between gap-3 bg-gradient-to-r from-primary to-[hsl(var(--brand-red-hover))] text-white rounded-2xl shadow-xl px-5 py-3.5 cursor-pointer hover:shadow-2xl transition-shadow">

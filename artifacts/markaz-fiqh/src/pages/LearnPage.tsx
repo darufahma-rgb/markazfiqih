@@ -96,14 +96,11 @@ import {
   getVideoCompletions,
   markVideoCompleted,
   unmarkVideoCompleted,
-  getInstructorRatingForClass,
-  submitInstructorRating,
   getClassMeetingTitles,
   getMyCertificate,
   requestCertificate,
   type CertificateRequest,
 } from '@/lib/db';
-import { StarRating } from '@/components/StarRating';
 
 // ── Local types (sesuai return getClassById dari db.ts) ───────────────────────
 type DarsItem = { id: string; title: string; durationMinutes: number | null; orderIndex: number; youtubeVideoId: string | null };
@@ -451,13 +448,6 @@ function PlaylistMode({
   const queryClient = useQueryClient();
   const isEnrolled = !!enrollmentId;
 
-  // ── Rating Pengajar (Prompt 118 — spesifik per kelas, terpisah dari review kelas) ──
-  const { data: instructorRatingData = { average: 0, count: 0, myRating: null } } = useQuery({
-    queryKey: ['instructor-rating', instructorId, classId, userId],
-    queryFn: () => getInstructorRatingForClass(userId, instructorId, classId),
-    enabled: !!instructorId && !!classId,
-  });
-
   // ── Judul/deskripsi custom per pertemuan (Prompt 127 — khusus video playlist) ──
   const { data: meetingTitles = new Map<number, { videoIndex: number; title: string | null; description: string | null }>() } = useQuery({
     queryKey: ['class-meeting-titles', classId],
@@ -465,19 +455,6 @@ function PlaylistMode({
     enabled: !!classId,
   });
 
-  const submitInstructorRatingMutation = useMutation({
-    mutationFn: (params: { instructorId: string; classId: string; rating: number }) =>
-      submitInstructorRating(params),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['instructor-rating', instructorId, classId, userId] });
-      queryClient.invalidateQueries({ queryKey: ['instructor-detail'] });
-      queryClient.invalidateQueries({ queryKey: ['instructor-overall-rating', instructorId] });
-      toast.success('Rating pengajar tersimpan');
-    },
-    onError: (err: any) => {
-      toast.error(err?.message ?? 'Gagal menyimpan rating pengajar');
-    },
-  });
 
   // ── YouTube IFrame API state ──
   const [ytApiReady, setYtApiReady] = useState(false);
@@ -860,29 +837,6 @@ function PlaylistMode({
             <p className="text-xs text-muted-foreground mt-2 leading-relaxed">{instructorBio}</p>
           )}
         </div>
-      </div>
-      <div className="pt-2 border-t mt-2 space-y-1.5">
-        <div className="flex items-center gap-1.5">
-          <StarRating rating={instructorRatingData.average} size="sm" />
-          <span className="text-xs text-muted-foreground">
-            {instructorRatingData.average > 0
-              ? `${instructorRatingData.average} (${instructorRatingData.count} rating)`
-              : 'Belum ada rating'}
-          </span>
-        </div>
-        {isEnrolled && (
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs text-muted-foreground">Rating kamu:</span>
-            <StarRating
-              rating={instructorRatingData.myRating ?? 0}
-              size="sm"
-              interactive
-              onChange={(r) =>
-                submitInstructorRatingMutation.mutate({ instructorId, classId, rating: r })
-              }
-            />
-          </div>
-        )}
       </div>
     </div>
   );
@@ -1489,27 +1443,7 @@ function LearnContent() {
     },
   });
 
-  // ── Rating pengajar — untuk sidebar kanan mode Modul/Bab ─────────────────
-  const { data: moduleInstructorRating = { average: 0, count: 0, myRating: null } } = useQuery({
-    queryKey: ['instructor-rating', classDetail?.instructor?.id, classUuid, user?.id],
-    queryFn: () =>
-      getInstructorRatingForClass(user!.id, classDetail!.instructor.id, classUuid!),
-    enabled: !!classDetail?.instructor?.id && !!classUuid && !!user?.id,
-  });
 
-  const submitModuleInstructorRating = useMutation({
-    mutationFn: (params: { instructorId: string; classId: string; rating: number }) =>
-      submitInstructorRating(params),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['instructor-rating', classDetail?.instructor?.id, classUuid, user?.id],
-      });
-      toast.success('Rating pengajar tersimpan');
-    },
-    onError: (err: any) => {
-      toast.error(err?.message ?? 'Gagal menyimpan rating pengajar');
-    },
-  });
 
   const isLoading = isLoadingClass || isLoadingProgress;
 
@@ -1936,33 +1870,6 @@ function LearnContent() {
                     )}
                   </div>
                 </div>
-                <div className="pt-2 border-t mt-2 space-y-1.5">
-                  <div className="flex items-center gap-1.5">
-                    <StarRating rating={moduleInstructorRating.average} size="sm" />
-                    <span className="text-xs text-muted-foreground">
-                      {moduleInstructorRating.average > 0
-                        ? `${moduleInstructorRating.average} (${moduleInstructorRating.count} rating)`
-                        : 'Belum ada rating'}
-                    </span>
-                  </div>
-                  {enrollments.some((e) => e.class.id === classUuid) && (
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs text-muted-foreground">Rating kamu:</span>
-                      <StarRating
-                        rating={moduleInstructorRating.myRating ?? 0}
-                        size="sm"
-                        interactive
-                        onChange={(r) =>
-                          submitModuleInstructorRating.mutate({
-                            instructorId: classDetail.instructor.id,
-                            classId: classUuid!,
-                            rating: r,
-                          })
-                        }
-                      />
-                    </div>
-                  )}
-                </div>
               </div>
             </div>
           </div>
@@ -1990,33 +1897,6 @@ function LearnContent() {
                   <p className="text-xs text-muted-foreground mt-2 leading-relaxed">{classDetail.instructor.bio}</p>
                 )}
               </div>
-            </div>
-            <div className="pt-2 border-t mt-2 space-y-1.5">
-              <div className="flex items-center gap-1.5">
-                <StarRating rating={moduleInstructorRating.average} size="sm" />
-                <span className="text-xs text-muted-foreground">
-                  {moduleInstructorRating.average > 0
-                    ? `${moduleInstructorRating.average} (${moduleInstructorRating.count} rating)`
-                    : 'Belum ada rating'}
-                </span>
-              </div>
-              {enrollments.some((e) => e.class.id === classUuid) && (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-muted-foreground">Rating kamu:</span>
-                  <StarRating
-                    rating={moduleInstructorRating.myRating ?? 0}
-                    size="sm"
-                    interactive
-                    onChange={(r) =>
-                      submitModuleInstructorRating.mutate({
-                        instructorId: classDetail.instructor.id,
-                        classId: classUuid!,
-                        rating: r,
-                      })
-                    }
-                  />
-                </div>
-              )}
             </div>
           </div>
 

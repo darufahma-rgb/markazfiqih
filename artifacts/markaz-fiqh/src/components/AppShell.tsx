@@ -27,7 +27,7 @@ import { NotificationBell } from '@/components/NotificationBell';
 import { BrandLogo } from '@/components/BrandLogo';
 
 const NAV_ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/dashboard', label: 'Beranda', icon: LayoutDashboard },
   { href: '/katalog', label: 'Katalog', icon: LayoutGrid },
   { href: '/paket-bundle', label: 'Paket Bundle', icon: Package },
   { href: '/pengajar', label: 'Pengajar', icon: GraduationCap },
@@ -65,23 +65,23 @@ function MobileBottomNav() {
       aria-label="Navigasi utama"
       className="lg:hidden fixed bottom-0 left-0 right-0 z-40 border-t bg-background/95 backdrop-blur-sm pb-[var(--sab)] shadow-[0_-2px_12px_rgba(0,0,0,0.06)]"
     >
-      <div className="grid grid-cols-5 h-14">
+      <div className="grid grid-cols-5 h-16">
         {BOTTOM_NAV.map(({ href, label, icon: Icon, match }) => {
           const isActive = match.some((m) => location === m || location.startsWith(m + '/'));
           return (
             <Link
               key={href}
               href={href}
-              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+              className={`flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
                 isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               <span
-                className={`flex items-center justify-center h-7 w-12 rounded-full transition-colors ${
+                className={`flex items-center justify-center h-8 w-14 rounded-full transition-colors ${
                   isActive ? 'bg-primary/10' : ''
                 }`}
               >
-                <Icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.4 : 2} />
+                <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.4 : 2} />
               </span>
               {label}
             </Link>
@@ -202,7 +202,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     // --bnav: tinggi navigasi bawah di mobile (0 di desktop). Dipakai elemen
     // melayang lain (keranjang, WhatsApp, bar beli) supaya tidak tertutup.
-    <div className="min-h-screen bg-background [--bnav:calc(3.5rem+var(--sab))] lg:[--bnav:0px]">
+    <div className="min-h-screen bg-background [--bnav:calc(4rem+var(--sab))] lg:[--bnav:0px]">
       {/* Desktop sidebar */}
       <AppSidebar isAdmin={isAdmin} />
 
