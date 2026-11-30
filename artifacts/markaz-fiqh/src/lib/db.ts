@@ -1602,6 +1602,12 @@ export async function updateClass(
       throw new Error('Fitur ini butuh SQL "20261126_revisi_batch_2.sql" dijalankan dulu di Supabase.');
     }
     ({ error } = await supabase.from('classes').update(patch).eq('id', id));
+    if (!error) {
+      classDetailCache.clear();
+      throw new Error(
+        'Perubahan lain tersimpan, TAPI Status Penjualan, Tentang Kelas, Catatan, dan angka "Dimiliki" belum bisa disimpan: jalankan dulu SQL "20261126_revisi_batch_2.sql" di Supabase.',
+      );
+    }
   }
   if (error) throw error;
   // Detail kelas di-cache 90 detik — buang supaya perubahan langsung terlihat.

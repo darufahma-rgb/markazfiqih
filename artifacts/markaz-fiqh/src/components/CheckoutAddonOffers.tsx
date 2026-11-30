@@ -46,6 +46,7 @@ export function CheckoutAddonOffers() {
     const classes = classesQuery.data ?? [];
     const enrolled = enrolledQuery.data ?? new Set<string>();
     return classes
+      .filter((c) => c.salesStatus === 'open')
       .filter((c) => !classIdsInCart.has(c.id))
       .filter((c) => !enrolled.has(c.id))
       .filter((c) => !coveredByBundle.has(c.id))
