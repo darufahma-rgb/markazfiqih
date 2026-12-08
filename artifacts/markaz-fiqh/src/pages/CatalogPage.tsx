@@ -285,9 +285,14 @@ export function ClassCard({
               </div>
             )}
 
-            {/* Price */}
+            {/* Price — disembunyikan kalau kelas tidak tersedia (kecuali sudah dimiliki) */}
             <div className="mt-auto pt-1.5 border-t border-border">
-              {hasDiscount ? (
+              {!isForSale && !enrolledClassIds.has(cls.id) ? (
+                <>
+                  <span className="text-[11px] leading-tight invisible select-none block">&nbsp;</span>
+                  <span className="text-base font-bold leading-tight invisible select-none">&nbsp;</span>
+                </>
+              ) : hasDiscount ? (
                 <>
                   <span className="text-[11px] text-text-tertiary line-through leading-tight block">
                     {formatPrice(cls.basePrice)}
@@ -321,7 +326,7 @@ export function ClassCard({
           </motion.div>
         ) : !isForSale ? (
           <div className="w-full py-2.5 px-3 bg-muted text-muted-foreground text-xs sm:text-sm font-semibold text-center">
-            Tidak Tersedia Sementara
+            Tidak Tersedia
           </div>
         ) : (
           <motion.button

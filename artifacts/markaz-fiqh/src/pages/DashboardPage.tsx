@@ -355,7 +355,7 @@ function DashboardContent() {
 
   return (
     <AppShell>
-      <SEO title="Dashboard — Kelas Markaz Fiqih" description="Dashboard area pembelajaran siswa Kelas Markaz Fiqih." />
+      <SEO title="Beranda" description="Beranda area pembelajaran siswa Kelas Markaz Fiqih." />
       {/* Page header */}
       <div className="px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 pb-1 shrink-0">
         <motion.div
