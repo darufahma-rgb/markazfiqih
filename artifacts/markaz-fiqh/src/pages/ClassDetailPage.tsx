@@ -403,7 +403,9 @@ export default function ClassDetailPage() {
                   </>
                 ) : (
                   <>
-                    {/* Price section */}
+                    {/* Price section — disembunyikan kalau kelas tidak tersedia */}
+                    {isForSale && (
+                    <>
                     <div className="p-6 space-y-1">
                       {hasDiscount ? (
                         <>
@@ -429,13 +431,15 @@ export default function ClassDetailPage() {
                     </div>
 
                     <Separator />
+                    </>
+                    )}
 
                     {/* CTA Button */}
                     <div className="p-6 space-y-4">
                       {!isForSale ? (
                         <div className="space-y-2 text-center">
                           <Button size="lg" variant="outline" className="w-full text-base font-semibold" disabled>
-                            Tidak Tersedia Sementara
+                            Tidak Tersedia
                           </Button>
                           <p className="text-xs text-muted-foreground">
                             Kelas ini sedang tidak dibuka untuk pembelian.
@@ -547,6 +551,7 @@ export default function ClassDetailPage() {
       {/* Mobile sticky buy bar — hanya muncul di bawah lg, disembunyikan jika sudah enrolled */}
       {!isEnrolled && (
         <div className="lg:hidden fixed bottom-[var(--bnav,0px)] left-0 right-0 z-40 border-t bg-background/95 backdrop-blur-sm px-4 pt-3 pb-3 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+          {isForSale && (
           <div className="min-w-0">
             {hasDiscount ? (
               <>
@@ -563,9 +568,10 @@ export default function ClassDetailPage() {
               </p>
             )}
           </div>
+          )}
           {!isForSale ? (
-            <span className="shrink-0 inline-flex items-center h-10 px-4 rounded-lg border border-border text-sm font-semibold text-muted-foreground">
-              Tidak Tersedia Sementara
+            <span className="flex-1 inline-flex items-center justify-center h-10 px-4 rounded-lg border border-border text-sm font-semibold text-muted-foreground">
+              Tidak Tersedia
             </span>
           ) : (
           <motion.button
