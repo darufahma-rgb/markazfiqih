@@ -27,4 +27,11 @@ so the Mayar API key never reaches the browser.
    Keep JWT verification on (the default); do not pass `--no-verify-jwt`.
 4. **Remove `VITE_MAYAR_API_KEY`** from Vercel (and any `.env*`), then redeploy the
    frontend so the old bundle stops being served.
-5. Open Admin → Orders and check the Mayar invoices appear.
+   Also redeploy the functions that bundle `_shared/mayar.ts`, which now uses Mayar v2
+   for creating (`POST /hl/v2/invoices/create`) and closing
+   (`POST /hl/v2/products/{id}/closed`) invoices:
+   ```bash
+   supabase functions deploy checkout mayar-webhook payment-status --project-ref butibupkkgiujnaoietc
+   ```
+5. Open Admin → Orders and check the Mayar invoices appear. Make one real checkout
+   and confirm the payment page opens and the class unlocks after payment.
