@@ -191,6 +191,18 @@ export function PaymentSheet({
                   )}
                 </div>
               )}
+              {/* Jalan keluar kalau halaman Mayar di dalam panel tidak bisa
+                  dipakai (mis. tombol Bayar tidak merespons karena browser
+                  membatasi halaman pembayaran di dalam iframe). Dibuka di tab
+                  yang sama → tidak kena pemblokir popup; setelah bayar Mayar
+                  mengarahkan balik ke /pembayaran/{id}. */}
+              <a
+                href={paymentUrl}
+                className="flex items-center justify-center gap-1.5 border-b bg-muted/30 px-4 py-2.5 text-xs text-muted-foreground hover:text-primary"
+              >
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                Tombol bayar tidak berfungsi? <span className="font-semibold underline underline-offset-2">Buka halaman pembayaran penuh</span>
+              </a>
               {/* iframe tetap terpasang — terus berusaha memuat walau timeout */}
               <iframe
                 src={paymentUrl}
