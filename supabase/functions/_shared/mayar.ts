@@ -12,8 +12,13 @@ function mayarHost(): string {
   return raw.replace(/\/hl\/v\d+\/?$/, '').replace(/\/+$/, '');
 }
 
-export const MAYAR_V1 = () => `${mayarHost()}/hl/v1`;
+// API v1 Mayar dimatikan 1 Oktober 2026 (semua /hl/v1/* → 404 "API v1 is
+// deprecated"). Semua panggilan sekarang lewat v2.
+// Panduan: https://docs.mayar.id/api-reference-v2/migration-from-v1
 export const MAYAR_V2 = () => `${mayarHost()}/hl/v2`;
+
+/** Batas tunggu tiap panggilan ke Mayar, supaya checkout tidak menggantung. */
+const MAYAR_TIMEOUT_MS = 20_000;
 
 export function mayarApiKey(): string {
   const key = Deno.env.get('MAYAR_API_KEY') ?? '';
@@ -45,10 +50,11 @@ export type CreatedMayarInvoice = {
   expiredAt: number;    // epoch millis
 };
 
-/** POST /hl/v1/invoice/create */
+/** POST /hl/v2/invoices/create */
 export async function createMayarInvoice(input: CreateInvoiceInput): Promise<CreatedMayarInvoice> {
-  const res = await fetch(`${MAYAR_V1()}/invoice/create`, {
+  const res = await fetch(`${MAYAR_V2()}/invoices/create`, {
     method: 'POST',
+    signal: AbortSignal.timeout(MAYAR_TIMEOUT_MS),
     headers: {
       Authorization: `Bearer ${mayarApiKey()}`,
       'Content-Type': 'application/json',
@@ -59,7 +65,7 @@ export async function createMayarInvoice(input: CreateInvoiceInput): Promise<Cre
   const json = await res.json().catch(() => ({}));
 
   if (!res.ok || json?.statusCode !== 200 || !json?.data?.id || !json?.data?.link) {
-    console.error('Mayar invoice/create gagal:', res.status, JSON.stringify(json));
+    console.error('Mayar invoices/create gagal:', res.status, JSON.stringify(json));
     throw new Error('Gagal membuat tagihan pembayaran di Mayar.');
   }
 
@@ -87,6 +93,7 @@ export type MayarInvoiceDetail = {
  */
 export async function getMayarInvoice(mayarInvoiceId: string): Promise<MayarInvoiceDetail | null> {
   const res = await fetch(`${MAYAR_V2()}/invoices/${mayarInvoiceId}`, {
+    signal: AbortSignal.timeout(MAYAR_TIMEOUT_MS),
     headers: { Authorization: `Bearer ${mayarApiKey()}` },
   });
 
@@ -107,7 +114,8 @@ export async function getMayarInvoice(mayarInvoiceId: string): Promise<MayarInvo
 }
 
 /**
- * GET /hl/v1/invoice/close/{id}
+ * POST /hl/v2/products/{id}/closed  (pengganti GET /hl/v1/invoice/close/{id};
+ * di v2 invoice diperlakukan sebagai payment link / product)
  *
  * Menutup invoice di sisi MAYAR supaya link pembayaran lama TIDAK BISA
  * dibayar lagi. Ini penting: waktu checkout mengganti invoice basi dengan
@@ -120,13 +128,16 @@ export async function getMayarInvoice(mayarInvoiceId: string): Promise<MayarInvo
  */
 export async function closeMayarInvoice(mayarInvoiceId: string): Promise<boolean> {
   try {
-    const res = await fetch(`${MAYAR_V1()}/invoice/close/${mayarInvoiceId}`, {
+    const res = await fetch(`${MAYAR_V2()}/products/${mayarInvoiceId}/closed`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(MAYAR_TIMEOUT_MS),
       headers: { Authorization: `Bearer ${mayarApiKey()}` },
     });
     const json = await res.json().catch(() => ({}));
-    const ok = res.ok && json?.messages === 'success';
+    // v2 bisa membalas HTTP 200 dengan statusCode/messages gagal di body.
+    const ok = res.ok && json?.statusCode === 200 && json?.messages === 'success';
     if (!ok) {
-      console.warn('Mayar invoice/close gagal:', mayarInvoiceId, res.status, JSON.stringify(json));
+      console.warn('Mayar products/{id}/closed gagal:', mayarInvoiceId, res.status, JSON.stringify(json));
     }
     return ok;
   } catch (e) {
