@@ -1660,9 +1660,6 @@ export type AdminInvoiceItem = {
   items: { id: string; title: string; price: number }[];
 };
 
-const MAYAR_LIVE_TOKEN =
-  (import.meta.env.VITE_MAYAR_API_KEY as string) ||
-  'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJlM2UyNTEyYi04ZmUxLTRhZTMtYmM3ZC04YzdlYmIwZmY2N2MiLCJhY2NvdW50SWQiOiI1ODExNzgwMi1mY2Y2LTQyMjgtOTJlOC1iOTMyYzk5ZmJlZDEiLCJjcmVhdGVkQXQiOiIxNzg0MDQxNTQyOTgxIiwicm9sZSI6ImRldmVsb3BlciIsInNjb3BlIjp7InJlYWQiOnRydWUsIndyaXRlIjp0cnVlfSwic3ViIjoiZmFxaWh1YmFpZGlsbGFocm96YW4yQGdtYWlsLmNvbSIsIm5hbWUiOiJNYXJrYXogRmlxaWgiLCJsaW5rIjoibWFya2F6ZmlxaWgtNjYwMzgiLCJpc1NlbGZEb21haW4iOm51bGwsImlhdCI6MTc4NDA0MTU0Mn0.TGkUtCz-1XK2w0jPnG0bLvT-mcFcCtmKgxC3GNyEcKbs5cITcOhmIM-PnLGZgkRc4vFufgcjyhewusf-f3bOmcjm-nbpKLQ6DRGyjJnBIMIXDIiN3pFQz_3ErUcQuFeKuo-JLmnxai8BvlHmbKz4hnIhEjmMmO9wpJ4_Pa8R2IAv5bGy1qxOhXkDWPAyXXR6N7QA6iGQxp8xZjlfZzjVHjsJLyuSJEvloEphmfNqtBw_MlNzBrh8oZFJVVXi_aKJiODn851K8Im9wmhqwsBBWyjiEEBdu4VeRjsYcR7UhYTSS38HEzvTGFX7HvyaOkTNRGfG63gHKXk-Tv_Iry2h4Q';
 
 // ── In-Memory Fast SWR Cache for Mayar & Supabase Invoices (2 min TTL) ────────
 let invoicesCache: { timestamp: number; data: AdminInvoiceItem[] } | null = null;
@@ -1681,21 +1678,11 @@ export async function listAllInvoicesForAdmin(options?: boolean | { forceRefresh
   // Run Mayar Parallel Multi-Page Fetch & Supabase Queries simultaneously in Promise.all!
   const pageNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-  const fetchMayarPage = async (page: number) => {
-    try {
-      const res = await fetch(`https://api.mayar.id/hl/v1/invoice?page=${page}&pageSize=50`, {
-        headers: {
-          Authorization: `Bearer ${MAYAR_LIVE_TOKEN}`,
-          'Content-Type': 'application/json',
-        },
-      });
-      if (!res.ok) return [];
-      const json = await res.json();
-      return (json.data || []) as any[];
-    } catch {
-      return [];
-    }
-  };
+  // Dulu halaman ini memanggil Mayar API v1 langsung dari browser memakai
+  // API key yang ikut terbaca di kode web (bocor). v1 juga sudah dimatikan
+  // Mayar per 1 Okt 2026. Sementara data Mayar tidak diambil dari browser;
+  // daftar pesanan memakai data Supabase saja sampai ada Edge Function admin.
+  const fetchMayarPage = async (_page: number): Promise<any[]> => [];
 
   const fetchSupabaseData = async () => {
     try {
